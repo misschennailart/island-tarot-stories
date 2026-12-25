@@ -87,6 +87,7 @@ play.onclick=()=>{
 async function refresh(){
  pause();let id=++serial;prepared=null;$('#loading').hidden=false;status();
  try{
+ if(Art.ready && !await Art.ready)throw Error('信封圖案載入失敗，請重新整理。');
  const a=await Promise.all([-1,...state.cards.map(c=>decks.indexOf(c.name))].map(loadImage));
  if(id!==serial)return;prepared=a;$('#loading').hidden=true;
  $('#slots').replaceChildren();
@@ -145,7 +146,7 @@ $('#help').onclick=()=>{dialog('製作今日限動');for(const [title,desc] of [
  ['選擇品牌署名','切換 FF Tarot 或曜室，同步更新明信片、影片和圖片。配牌單僅保存每日文字與牌，不綁定品牌。'],
  ['已有題目與解答','按「匯入」選檔或貼上 JSON，核對後套用。換牌、切換正逆位或改題目，對應舊答案會停用。'],
  ['先選牌再寫解答','填好日期、期數、題目，點三張牌換牌或隨機抽牌。點「配牌單」把內容交給每日選題視窗。'],
- ['預覽及分享','播放鍵從明信片開始。先分享選牌圖或短片，再依序分享 A、B、C 解答圖。影片是 10 秒無聲 MP4。'],
+ ['預覽及分享',(Art.ready?'按播放鍵看拆信、選牌與翻牌。':'播放鍵從明信片開始。')+'先分享選牌圖或短片，再依序分享 A、B、C 解答圖。影片是 10 秒無聲 MP4。'],
  ['保留這一期','關閉或重新整理前，請用配牌單儲存內容。手機可從瀏覽器分享選單把製作室加入主畫面。']])content.append(el('h3','',title),el('p','',desc));
  content.append(btn('了解','wide primary',quit))
 };
@@ -182,7 +183,7 @@ function exportsMenu(){
  dialog('匯出限動');let d=current();let full=d.cards.every(c=>c.answer);
  content.append(el('p','',brand+'  ·  '+d.date+'  ·  No. '+d.issue+'  ·  1080 × 1920'));
  function offer(title,detail,k){let b=btn('','choice',()=>make(k));let a=el('span','',title);a.append(el('small','',detail));b.append(a,el('span','','→'));content.append(b)}
- offer('翻牌短片','10 秒 · 無聲 MP4 · 明信片開場','mp4');
+ offer('翻牌短片',Art.ready?'10 秒 · 無聲 MP4 · 拆信與立體翻牌':'10 秒 · 無聲 MP4 · 明信片開場','mp4');
  offer('選牌圖','三張牌背 · PNG','back');offer('揭曉封面','三張牌面與正逆位 · PNG','front');
  content.append(el('h3','','解答圖'));
  const row=el('div','gridout');d.cards.forEach((c,i)=>{let b=btn(c.slot+' '+c.name,'',()=>make(i));b.disabled=!c.answer;row.append(b)});content.append(row);

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8f7f0"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="島嶼日常">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>島嶼日常塔羅 · 限動製作室</title>
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="stylesheet" href="studio.css">
+</head><body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="mark" viewBox="0 0 42 46"><rect x="3" y="1.5" width="36" height="43" rx="18" fill="#234c47" stroke="none"/><g fill="none" stroke="#f8e6ba" stroke-width="1.2"><circle cx="21" cy="20" r="8" opacity=".6"/><path d="M21 7Q22 20 32 20Q22 20 21 33Q20 20 10 20Q20 20 21 7Z" fill="#f8e6ba"/><path d="M9 32Q13 28 17 32M25 32Q29 28 33 32M14 36Q21 32 28 36"/></g></symbol>
+<symbol id="up" viewBox="0 0 24 24"><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4M12 16V3m-6 6 6-6 6 6"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3M12 15V3m-6 7 6 6 6-6"/></symbol>
+<symbol id="mix" viewBox="0 0 24 24"><path d="M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3-2 5-4m4-5q2-3 4-3h3m-3-3 3 3-3 3"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16H3V5a2 2 0 0 1 2-2h11v1"/></symbol>
+<symbol id="start" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4L20 12 6 20Z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></symbol>
+<symbol id="swap" viewBox="0 0 24 24"><path d="M4 10a8 8 0 0 1 14-3l2 3m0-6v6h-6m6 4A8 8 0 0 1 6 17l-2-3m0 6v-6h6"/></symbol>
+</svg>
+<header><div class="bar"><div class="brand"><svg class="logo"><use href="#mark"/></svg><div>島嶼日常塔羅<small>ff tarot</small></div></div>
+<div class="tools"><button id="help" aria-label="使用說明">?</button><button id="load"><svg><use href="#up"/></svg>匯入<span>內容</span></button></div></div></header>
+<main>
+<section class="stage" aria-label="限動預覽">
+<div class="preview" role="button" aria-label="放大限動預覽" tabindex="0"><canvas id="view" width="1080" height="1920" aria-label="今日指引限時動態預覽"></canvas><span class="expand" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></span><div id="loading">準備牌面中…</div></div>
+<div class="transport"><button id="play" aria-label="播放影片"><svg><use href="#start"/></svg></button><input id="time" type="range" min="0" max="10" step="0.01" value="4.5" aria-label="預覽秒數"><span id="seconds">04 / 10</span></div>
+<div class="modes" role="group" aria-label="切換預覽"><button data-mode="back">選牌</button><button data-mode="front">揭曉</button><button data-mode="0">解答 A</button><button data-mode="1">B</button><button data-mode="2">C</button></div>
+</section>
+<section class="editor" aria-label="限動設定">
+<div class="heading"><h1>限動製作室</h1><small>每日指引</small><i></i></div>
+<section class="group">
+<div class="row"><label for="q">今日選題</label><div class="meta"><input type="date" id="date" aria-label="日期"><span>No.</span><input id="issue" inputmode="numeric" maxlength="4" aria-label="期數"></div></div>
+<textarea id="q" rows="2" placeholder="今天想問些什麼？" aria-label="今日選題"></textarea>
+<div class="caption"><span id="summary"></span><span id="count"></span></div>
+</section>
+<section class="group"><div class="row"><h2>今日三張牌</h2><button class="plain" id="random"><svg><use href="#mix"/></svg>隨機抽牌</button></div>
+<div id="slots"></div>
+<div id="warn" role="status"></div>
+</section>
+<section class="group paints"><div class="row"><h2>桌巾配色</h2><span id="themeName"></span></div><div id="themes" aria-label="桌巾配色"></div></section>
+<div class="actions"><button id="slip" title="把題目與選定的牌交給內容視窗"><svg><use href="#copy"/></svg>配牌單</button><button class="primary" id="out"><svg><use href="#down"/></svg>匯出限動</button></div>
+</section>
+</main>
+<dialog id="modal" aria-labelledby="dialogTitle"><div class="dialog-head"><h2 id="dialogTitle"></h2><button id="close" aria-label="關閉">×</button></div><div id="content"></div></dialog>
+<div id="toast" role="status"></div>
+<script src="deck.js"></script><script src="design.js"></script><script src="media.js"></script><script src="studio.js"></script>
+</body></html>

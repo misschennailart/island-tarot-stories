@@ -378,7 +378,6 @@ function draw(canvas,d,t=4.5,answer=-1){
  if(flip>=1-1e-9)settled(c,i,x,cy);
  else if(flip<=0)at(x,cy+(1-arrive)*94,(i-1)*.038,()=>ctx.drawImage(coating(d.back,true,false),-115,-176,230,352));
  else turnCard(c,d.back,i,x,cy,flip);
- if(flip>.80&&c.orientation==='逆位'){ctx.save();ctx.globalAlpha*=ease((flip-.8)/.2);rect(x-43,1171,86,42,12,red);label('逆位',x,1192,28,paper,serif,600);ctx.restore()}
  badge(x,1272,letters[i],39);
  ctx.restore()
  }

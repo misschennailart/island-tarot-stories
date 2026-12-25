@@ -3,7 +3,26 @@ const Art=(()=>{
 const W=1080,H=1920,paper='#fff9e9',ink='#203f42',red='#984637',gold='#ab864e';
 const themes=[['老宅松綠','#415f53'],['海岸藍','#36566a'],['茶花紅','#853e43'],['稻穗金','#ac8c58'],['山嵐紫','#655974'],['深夜墨','#263740']];
 const letters='ABC', colors=themes.map(t=>t[1]);
-const serif='"Songti TC","Noto Serif TC","Noto Serif CJK TC","PMingLiU","Songti SC",serif';
+// Bundle the Taiwan face for all dynamic story text, regardless of the phone's installed fonts.
+// OTF source, copyright and OFL are in OFL-NotoSerifTC.txt.
+let typeReady;
+function prepareType(){
+ if(typeReady)return typeReady;
+ typeReady=(async()=>{
+  const face=new FontFace('IslandStoryTC','url("./NotoSerifTC-SemiBold.woff2") format("woff2")',{weight:'600'});
+  let timer;
+  try{
+   await Promise.race([face.load(),new Promise((_,reject)=>{timer=setTimeout(reject,45000)})]);
+   document.fonts.add(face);
+   const matched=await document.fonts.load('600 48px "IslandStoryTC"','島嶼日常塔羅');
+   if(face.status!=='loaded'||!matched.includes(face))throw Error('font unavailable');
+   return true
+  }catch(e){document.fonts.delete(face);throw e}
+  finally{clearTimeout(timer)}
+ })().catch(()=>{typeReady=null;return false});
+ return typeReady
+}
+const serif='"IslandStoryTC","Songti TC","Noto Serif TC","Noto Serif CJK TC","PMingLiU","Songti SC",serif';
 const latin='Baskerville,Georgia,serif';
 const turn={start:6.4,stagger:.60,duration:.90};
 const revealed=turn.start+2*turn.stagger+turn.duration;
@@ -18,7 +37,7 @@ function rect(x,y,w,h,r,fill,line,lw=1){ctx.beginPath();ctx.roundRect(x,y,w,h,r)
 function line(x,y,X,Y,color=ink,width=2){ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=width;ctx.moveTo(x,y);ctx.lineTo(X,Y);ctx.stroke()}
 function oval(x,y,rx,ry,fill,stroke,w=1){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,2*Math.PI);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=w;ctx.stroke()}}
 function at(x,y,r,fn){ctx.save();ctx.translate(x,y);ctx.rotate(r);fn();ctx.restore()}
-function font(px,fam=serif,weight=600){ctx.font=weight+' '+px+'px '+fam}
+function font(px,fam=serif,weight=600){ctx.font=(fam===serif?600:weight)+' '+px+'px '+fam}
 function label(str,x,y,px,style=ink,fam=serif,weight=600,width=999){font(px,fam,weight);ctx.fillStyle=style;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(str,x,y,width)}
 function spaced(s,x,y,size,gap,col=ink,f=serif,weight=600){font(size,f,weight);let a=Array.from(s),w=a.map(c=>ctx.measureText(c).width);let left=x-(w.reduce((s,n)=>s+n,0)+gap*(w.length-1))/2;a.forEach((c,i)=>{label(c,left+w[i]/2,y,size,col,f,weight);left+=w[i]+gap})}
 function flower(x,y,r,col=ink){at(x,y,0,()=>{ctx.scale(r/32,r/32);for(let i=0;i<4;i++){shape('M0 0Q-15 -15 0 -31Q15 -15 0 0Z',null,col,2.6);ctx.rotate(Math.PI/2)}oval(0,0,4,4,red)})}
@@ -370,5 +389,5 @@ function draw(canvas,d,t=4.5,answer=-1){
  ctx.restore()
 }
 function thumb(im,rev){const c=mk(258,387);set(c);at(129,193.5,0,()=>pull(im,rev,258));return c.toDataURL('image/png')}
-return {draw,thumb,themes,mk,ready}
+return {draw,thumb,themes,mk,ready,prepareType}
 })();

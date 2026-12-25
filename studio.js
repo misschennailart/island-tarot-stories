@@ -84,9 +84,22 @@ play.onclick=()=>{
  function step(now){sec=Math.max(0,Math.min(10,(now-start)/1000));draw();clock();if(sec>=10){pause();mode='front';clock()}else frame=requestAnimationFrame(step)}
  frame=requestAnimationFrame(step)
 };
+let retryType=false;
 async function refresh(){
  pause();let id=++serial;prepared=null;$('#loading').hidden=false;status();
  try{
+ retryType=false;
+ const preview=$('.preview'),statusBox=$('#loading');
+ preview.setAttribute('aria-label','放大限動預覽');
+ statusBox.textContent='正在載入繁中宋體…';
+ const loaded=Art.prepareType ? await Art.prepareType() : true;
+ if(id!==serial)return;
+ if(!loaded){
+  retryType=true;statusBox.textContent='宋體載入失敗。點這裡重試，已填的內容會保留。';
+  preview.setAttribute('aria-label','重新載入繁中宋體');
+  return
+ }
+ statusBox.textContent='準備牌面中…';
  if(Art.ready && !await Art.ready)throw Error('信封圖案載入失敗，請重新整理。');
  const a=await Promise.all([-1,...state.cards.map(c=>decks.indexOf(c.name))].map(loadImage));
  if(id!==serial)return;prepared=a;$('#loading').hidden=true;
@@ -147,6 +160,7 @@ $('#help').onclick=()=>{dialog('製作今日限動');for(const [title,desc] of [
  ['已有題目與解答','按「匯入」選檔或貼上 JSON，核對後套用。換牌、切換正逆位或改題目，對應舊答案會停用。'],
  ['先選牌再寫解答','填好日期、期數、題目，點三張牌換牌或隨機抽牌。點「配牌單」把內容交給每日選題視窗。'],
  ['預覽及分享',(Art.ready?'按播放鍵看拆信、選牌與翻牌。':'播放鍵從明信片開始。')+'先分享選牌圖或短片，再依序分享 A、B、C 解答圖。影片是 10 秒無聲 MP4。'],
+ ['調整日期和期數','點「今日選題」旁的日期或 No. 後的數字就能修改。期數可填 1 到 4 位數字，改完可直接預覽。'],
  ['保留這一期','關閉或重新整理前，請用配牌單儲存內容。手機可從瀏覽器分享選單把製作室加入主畫面。']])content.append(el('h3','',title),el('p','',desc));
  content.append(btn('了解','wide primary',quit))
 };
@@ -192,6 +206,7 @@ function exportsMenu(){
 }
 $('#out').onclick=exportsMenu;
 function magnify(){
+ if(retryType){refresh();return}
  if(!prepared)return;dialog('放大預覽');
  const copy=Art.mk();copy.className='large';copy.setAttribute('aria-label',canvas.getAttribute('aria-label'));copy.getContext('2d').drawImage(canvas,0,0);content.append(copy)
 }

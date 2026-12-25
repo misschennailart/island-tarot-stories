@@ -21,7 +21,7 @@
 <div class="tools"><button id="help" aria-label="使用說明">?</button><button id="load"><svg><use href="#up"/></svg>匯入<span>內容</span></button></div></div></header>
 <main>
 <section class="stage" aria-label="限動預覽">
-<div class="preview" role="button" aria-label="放大限動預覽" tabindex="0"><canvas id="view" width="1080" height="1920" aria-label="今日指引限時動態預覽"></canvas><span class="expand" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></span><div id="loading">準備牌面中…</div></div>
+<div class="preview" role="button" aria-label="放大限動預覽" tabindex="0"><canvas id="view" width="1080" height="1920" aria-label="今日指引限時動態預覽"></canvas><span class="expand" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></span><div id="loading" role="status" style="padding:12px;text-align:center;line-height:1.65">正在載入繁中宋體…</div></div>
 <div class="transport"><button id="play" aria-label="播放影片"><svg><use href="#start"/></svg></button><input id="time" type="range" min="0" max="10" step="0.01" value="4.5" aria-label="預覽秒數"><span id="seconds">04 / 10</span></div>
 <div class="modes" role="group" aria-label="切換預覽"><button data-mode="back">選牌</button><button data-mode="front">揭曉</button><button data-mode="0">解答 A</button><button data-mode="1">B</button><button data-mode="2">C</button></div>
 </section>
@@ -43,5 +43,5 @@
 </main>
 <dialog id="modal" aria-labelledby="dialogTitle"><div class="dialog-head"><h2 id="dialogTitle"></h2><button id="close" aria-label="關閉">×</button></div><div id="content"></div></dialog>
 <div id="toast" role="status"></div>
-<script src="deck.js"></script><script src="lettering.js?v=5"></script><script src="envelope.js?v=5"></script><script src="design.js?v=5"></script><script src="media.js"></script><script src="studio.js?v=5"></script>
+<script src="deck.js"></script><script src="lettering.js?v=5"></script><script src="envelope.js?v=5"></script><script src="design.js?v=6"></script><script src="media.js"></script><script src="studio.js?v=6"></script>
 </body></html>

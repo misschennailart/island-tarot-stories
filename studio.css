@@ -7,3 +7,9 @@
 .preview{cursor:zoom-in;touch-action:manipulation}.expand{position:absolute;right:5px;top:5px;display:grid;place-items:center;color:white;opacity:.85;min-width:30px;min-height:30px;background:#233d393d;border-radius:9px}.preview:focus-visible{outline:3px solid #ac6637;outline-offset:3px}.large{display:block;margin:auto;max-width:100%;width:auto;height:auto;max-height:calc(90svh - 118px)}.face,.turn,.paints,.grid button{scroll-margin-block:16px 110px}
 @media(max-width:720px){.actions{position:fixed;left:0;right:0;margin:0}.editor{padding-bottom:calc(88px + env(safe-area-inset-bottom))}.stage{height:clamp(355px,53svh,615px)}#toast{bottom:auto;top:70px;font-size:14px}.grid button{scroll-margin-block:80px 8px}.modes button{min-height:44px}.modes button:nth-last-child(-n+2){min-width:44px}}
 @media(max-height:530px) and (orientation:landscape){.stage{position:relative;min-height:470px}.actions{position:static}.editor{padding-bottom:10px}}
+
+.brandRow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}.brandOptions{display:flex;padding:2px;background:#e9ede5;border:1px solid #ced7cb;border-radius:12px;gap:2px}.brandOptions button{min-width:90px;font-size:15px;border:0;border-radius:9px;min-height:42px}.brandOptions button[aria-pressed=true]{color:#fffaf0;background:var(--pine)}.brandOptions button:first-child{font-family:Georgia,serif;font-size:16px}#byline.yao{font:500 13px/1.25 "PingFang TC",sans-serif;letter-spacing:.19em}.brandOptions button:focus-visible{position:relative}
+@media(max-width:720px){.brandOptions button{min-width:83px;padding-inline:10px;min-height:44px}.brandRow{margin-bottom:5px}.editor{padding-top:10px}.stage{height:clamp(340px,50svh,600px)}}
+@media(min-width:851px) and (max-height:900px){.editor{padding-top:21px;padding-bottom:6px}.heading{margin-bottom:10px}.face img{max-width:118px}.actions{padding-top:6px}.group{margin-bottom:10px}}
+
+.brandOptions button,.modes button{transition:none}

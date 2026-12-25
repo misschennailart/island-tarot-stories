@@ -63,7 +63,7 @@ function paperBase(t){
  line(262,452,365,452,gold,1.5);line(715,452,818,452,gold,1.5);star(252,452,7,gold);star(828,452,7,gold);
  plaque(540,541);
  line(205,1435,500,1435,gold,1.3);line(580,1435,875,1435,gold,1.3);flower(540,1435,22,red);
- label('ff tarot',540,1560,35,ink,'Georgia', 'italic');
+
  active=t;
 }
 function plaque(x,y){at(x,y,0,()=>{
@@ -79,7 +79,9 @@ function question(s){
  for(let i=1;i<len;i++){
  let cost=Math.abs(len-2*i)+(i>len/2?0:.7);
  if(/[，、？！。；]/.test(chars[i-1]))cost-=4;
- if('把給想要留是讓從'.includes(chars[i-1]))cost+=3;
+ if('把給想留是讓從一兩第'.includes(chars[i-1]))cost+=5;
+ if(chars[i-1]==='要'&&chars[i-2]!=='需')cost+=3;
+ if('的嗎呢了吧'.includes(chars[i]))cost+=2;
  if(/[，。！？、」）》：；]/.test(chars[i])||/[（「《]/.test(chars[i-1]))cost+=50;
  if(cost<best){best=cost;idx=i}}
  let size=Math.min(61,Math.floor(779/Math.max(idx,len-idx)));
@@ -105,6 +107,10 @@ function result(d,i){
  ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle=ink;
  a.forEach((l,j)=>ctx.fillText(l,176,1261+(j-(a.length-1)*.5)*gap,737))
 }
+function signature(d,x,y,col){
+ if(d.brand==='曜室')spaced('曜室',x,y,35,6,col,serif,600);
+ else label('ff tarot',x,y,35,col,'Georgia','italic')
+}
 function post(d,t){
  ctx.drawImage(cloth,0,0);ctx.globalAlpha=1-ease((t-1.15)/.40);at(540,940-52*ease((t-1.15)/.4),-.045+.045*ease(t/1.35),()=>{
  ctx.save();ctx.shadowColor='#132a2177';ctx.shadowBlur=32;ctx.shadowOffsetY=22;
@@ -114,7 +120,7 @@ function post(d,t){
  rect(216,-209,134,149,3,'#d3dfd2',ink,3);flower(283,-137,46);
  at(174,-127,-.22,()=>{oval(0,0,85,85,null,red,4);oval(0,0,73,73,null,red,2);label('島 嶼',0,-26,28,red);label(d.date.replaceAll('-','.'),0,16,20,red,'Georgia',500,122);star(0,47,9,red)});
  flower(-168,-125,43);spaced('今日指引',-168,-5,65,6);
- label('島嶼日常塔羅',-168,85,36);label('ff tarot',-168,162,35,red,'Georgia','italic');
+ label('島嶼日常塔羅',-168,85,36);signature(d,-168,162,red);
  ctx.save();ctx.beginPath();ctx.rect(-413,-267,826,534);ctx.clip();seed=31;grain(false);ctx.restore()
  });spaced('給今天的你',540,1375,42,7,paper)
 }
@@ -124,7 +130,7 @@ function draw(canvas,d,t=4.5,answer=-1){
  if(active!==d.theme)paperBase(d.theme);
  set(canvas);ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
  if(answer<0&&t<1.9){post(d,t);if(t<1.55){ctx.restore();return}ctx.globalAlpha=ease((t-1.55)/.35)}
- ctx.drawImage(base,0,0);
+ ctx.drawImage(base,0,0);signature(d,540,1560,ink);
  spaced(d.date.replaceAll('-',' . ')+'     /     No. '+d.issue,540,1502,28,1.5,'#6e6046','Georgia',500);
  if(answer>=0)result(d,answer);
  else{

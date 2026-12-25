@@ -4,6 +4,7 @@ const canvas=$('#view'),modal=$('#modal'),content=$('#content'),play=$('#play'),
 const decks=DECK.names,themeList=Art.themes,images=new Map(),thumbs=new Map();
 const dateNow=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei'}).format(new Date());
 let state={date:dateNow(),issue:'001',question:'今天，有什麼想提醒自己？',cards:[14,17,9].map((i,j)=>({slot:letters[j],name:decks[i],orientation:'正位',answer:''}))};
+let brand="ff tarot";
 let theme=0,source=null,mode='back',frame=0,sec=4.5,prepared=null,serial=0,busy=false,release=null,toastTimer,stopper;
 const count=str=>Array.from(str).length;
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
@@ -62,7 +63,7 @@ function loadImage(key){
 }
 function photo(img,index,rev){const k=index+':'+rev;if(!thumbs.has(k))thumbs.set(k,Art.thumb(img,rev));return thumbs.get(k)}
 function render(){
- if(!prepared)return;const d=current();d.theme=theme;d.back=prepared[0];d.cards.forEach((c,i)=>c.img=prepared[i+1]);
+ if(!prepared)return;const d=current();d.theme=theme;d.brand=brand;d.back=prepared[0];d.cards.forEach((c,i)=>c.img=prepared[i+1]);
  return d
 }
 function draw(){const d=render();if(!d)return;Art.draw(canvas,d,sec,Number.isInteger(+mode)?+mode:-1);
@@ -141,13 +142,14 @@ $('#slip').onclick=()=>{
  let a=el('div','buttons'),b=btn('複製配牌單','primary',()=>copy(t,b));a.append(btn('儲存 JSON','',()=>save(new File([t.value],d.date+'-'+d.issue+'.json',{type:'application/json'}))),b);content.append(a)
 };
 $('#help').onclick=()=>{dialog('製作今日限動');for(const [title,desc] of [
+ ['選擇品牌署名','切換 FF Tarot 或曜室，同步更新明信片、影片和圖片。配牌單僅保存每日文字與牌，不綁定品牌。'],
  ['已有題目與解答','按「匯入」選檔或貼上 JSON，核對後套用。換牌、切換正逆位或改題目，對應舊答案會停用。'],
  ['先選牌再寫解答','填好日期、期數、題目，點三張牌換牌或隨機抽牌。點「配牌單」把內容交給每日選題視窗。'],
  ['預覽及分享','播放鍵從明信片開始。先分享選牌圖或短片，再依序分享 A、B、C 解答圖。影片是 10 秒無聲 MP4。'],
  ['保留這一期','關閉或重新整理前，請用配牌單儲存內容。手機可從瀏覽器分享選單把製作室加入主畫面。']])content.append(el('h3','',title),el('p','',desc));
  content.append(btn('了解','wide primary',quit))
 };
-function prefix(d){return d.date+'-'+d.issue+'-'}
+function prefix(d){return d.date+'-'+d.issue+'-'+(d.brand==='曜室'?'曜室':'ff-tarot')+'-'}
 function picture(d,key){
  const label=Number.isInteger(key)?letters[key]+'-'+d.cards[key].name+'-'+d.cards[key].orientation:key==='back'?'選牌':'揭曉';
  return Media.png(d,key).then(b=>new File([b],prefix(d)+label+'.png',{type:b.type}))
@@ -159,7 +161,7 @@ function result(files){
  media.src=release=URL.createObjectURL(files[0]);if(media.tagName==='VIDEO'){media.controls=true;media.playsInline=true;media.muted=true}else media.alt='限動匯出預覽';
  content.append(media,el('p','result',files.length>1?'選牌圖 ＋ A、B、C 三張解答圖':files[0].name));
  let row=el('div','buttons');
- const dl=btn(files.length===1?'下載檔案':'下載 ZIP',share?'':'primary',async()=>{try{dl.disabled=true;save(files.length===1?files[0]:new File([await Media.zip(files)],prefix(state)+'限動.zip',{type:'application/zip'}))}catch{fail('儲存失敗，請分別下載。')}finally{dl.disabled=false}});
+ const dl=btn(files.length===1?'下載檔案':'下載 ZIP',share?'':'primary',async()=>{try{dl.disabled=true;save(files.length===1?files[0]:new File([await Media.zip(files)],prefix({...state,brand})+'限動.zip',{type:'application/zip'}))}catch{fail('儲存失敗，請分別下載。')}finally{dl.disabled=false}});
  row.append(dl);
  if(share)row.append(btn('儲存或分享','primary',async()=>{try{await navigator.share({files})}catch(e){if(e.name!=='AbortError')fail('無法分享，請改用下載檔案。')}}));
  content.append(row,btn('返回匯出清單','wide plain',exportsMenu))
@@ -178,7 +180,7 @@ async function make(key){
 }
 function exportsMenu(){
  dialog('匯出限動');let d=current();let full=d.cards.every(c=>c.answer);
- content.append(el('p','',d.date+'  ·  No. '+d.issue+'  ·  1080 × 1920'));
+ content.append(el('p','',brand+'  ·  '+d.date+'  ·  No. '+d.issue+'  ·  1080 × 1920'));
  function offer(title,detail,k){let b=btn('','choice',()=>make(k));let a=el('span','',title);a.append(el('small','',detail));b.append(a,el('span','','→'));content.append(b)}
  offer('翻牌短片','10 秒 · 無聲 MP4 · 明信片開場','mp4');
  offer('選牌圖','三張牌背 · PNG','back');offer('揭曉封面','三張牌面與正逆位 · PNG','front');
@@ -194,4 +196,12 @@ function magnify(){
 }
 $('.preview').onclick=magnify;
 $('.preview').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();magnify()}};
+function setBrand(name){
+ brand=name==='曜室'?'曜室':'ff tarot';
+ for(const b of all('[data-brand]'))b.setAttribute('aria-pressed',String(b.dataset.brand===brand));
+ $('#byline').textContent=brand;
+ $('#byline').classList.toggle('yao',brand==='曜室');
+ draw()
+}
+for(const b of all('[data-brand]'))b.onclick=()=>setBrand(b.dataset.brand);
 paint();populate();
